@@ -75,13 +75,45 @@
 <section class="memories">
     <h2>Наши совместные воспоминания💜</h2>
 
-    <!-- Выбор фотографий с компьютера -->
-    <input
-        type="file"
-        id="photoInput"
-        accept="image/*"
-        multiple
-    >
+    <!-- Панель управления галереей -->
+<div class="gallery-login" id="galleryLogin">
+
+    <button id="loginButton" type="button">
+        🔐 Войти для добавления фотографий
+    </button>
+
+    <div id="loginForm" style="display: none;">
+        <input
+            type="email"
+            id="loginEmail"
+            placeholder="Твоя почта"
+        >
+
+        <input
+            type="password"
+            id="loginPassword"
+            placeholder="Пароль"
+        >
+
+        <button id="submitLogin" type="button">
+            Войти
+        </button>
+    </div>
+
+    <div id="uploadPanel" style="display: none;">
+        <input
+            type="file"
+            id="photoInput"
+            accept="image/*"
+            multiple
+        >
+
+        <button id="logoutButton" type="button">
+            Выйти
+        </button>
+    </div>
+
+</div>
 
 <!-- Здесь будут отображаться фотографии -->
 <div id="gallery" class="gallery"></div>
@@ -92,7 +124,10 @@
     <img id="modalImage" src="" alt="Наше воспоминание">
 </div>
 <!-- Подключаем JavaScript только один раз -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="skript.js"></script>
 </body>
 </html>
+
+
 
