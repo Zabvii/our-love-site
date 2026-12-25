@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Битва с пауком 🕷️</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="spider-game.css">
+</head>
+<body>
+
+    <main class="game-container">
+
+        <h1> Битва с пауком</h1>
+        <a href="index.html" class="home-button">
+    🏠 Вернуться на главную
+</a>
+        <p class="game-description">
+            Когда он горит красным, он готов к атаке, поэтому уклоняйся.
+
+            А потом сразу же давай ему в пиздак
+        </p>
+
+        <div class="game-arena">
+
+            <div class="player">
+    <img
+        src="knight.png"
+        alt="Наш рыцарь"
+        class="knight-image"
+    >
+</div>
+ 
+<div class="spider-enemy">
+    <img src="spider.png"
+         alt="Паук"
+         class="spider-image">
+</div>
+<div class="magic-explosion" id="magicExplosion"></div>
+<!-- Секретная бумажка -->
+<div class="secret-note" id="secretNote">
+    <span>💌</span>
+    <p>Нажми на меня</p>
+</div>
+
+<!-- Тайное послание -->
+<div class="secret-message" id="secretMessage">
+    <button id="closeMessage">×</button>
+    <h2>Для моей Насти</h2>
+    <p>
+        Как видишь с твоей помощью я дам пизды любой твари
+    </p>
+</div>
+
+</div>
+</div>
+
+        </div>
+
+        <div class="health-container">
+
+            <div class="health-bar">
+                <div class="health-fill" id="spiderHealth"></div>
+            </div>
+
+            <p>Здоровье паука</p>
+
+        </div>
+
+        <div class="game-message" id="gameMessage">
+            Паук просит дать по ебалу
+        </div>
+
+        <div class="game-controls">
+            <button id="dodgeButton">Уклониться</button>
+            <button id="attackButton">Дать в пиздак</button>
+        </div>
+
+    </main>
+
+    <script src="spider-game.js"></script>
+
+</body>
+</html>

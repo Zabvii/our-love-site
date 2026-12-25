@@ -1,0 +1,731 @@
+
+/* Общий фон игры */
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    background:
+        linear-gradient(
+            rgba(5, 2, 15, 0.55),
+            rgba(5, 2, 15, 0.75)
+        ),
+        url("fantasy-bg.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+/* Основной контейнер */
+.game-container {
+    width: 90%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 0;
+    text-align: center;
+}
+
+/* Заголовок */
+.game-container h1 {
+    color: #d8a7ff;
+    text-shadow: 0 0 15px #a855f7;
+    font-size: 32px;
+}
+
+.game-description {
+    color: #b9a8ca;
+}
+
+/* Магическая игровая арена */
+.game-arena {
+    position: relative;
+    width: 100%;
+    height: 450px;
+    margin-top: 35px;
+
+    border: 2px solid #9b4dff;
+    border-radius: 25px;
+
+    background:
+        /* Магическое свечение в центре */
+        radial-gradient(
+            ellipse at 50% 65%,
+            rgba(147, 51, 234, 0.3),
+            transparent 55%
+        ),
+
+        /* Свет от факелов по краям */
+        radial-gradient(
+            ellipse at 5% 50%,
+            rgba(168, 85, 247, 0.25),
+            transparent 30%
+        ),
+
+        radial-gradient(
+            ellipse at 95% 50%,
+            rgba(168, 85, 247, 0.25),
+            transparent 30%
+        ),
+
+        /* Каменные стены */
+        repeating-linear-gradient(
+            0deg,
+            transparent 0px,
+            transparent 48px,
+            rgba(180, 130, 220, 0.07) 49px,
+            transparent 51px
+        ),
+
+        repeating-linear-gradient(
+            90deg,
+            #21172b 0px,
+            #21172b 95px,
+            #30203e 97px,
+            #21172b 100px
+        );
+
+    box-shadow:
+        0 0 25px rgba(168, 85, 247, 0.5),
+        0 0 70px rgba(168, 85, 247, 0.2),
+        inset 0 0 70px rgba(0, 0, 0, 0.9);
+
+    overflow: hidden;
+}
+
+/* Игрок */
+/* Новый рыцарь */
+.player {
+    position: absolute;
+    bottom: 15px;
+    left: 12%;
+
+    width: 190px;
+    height: 330px;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    filter:
+        drop-shadow(0 0 10px #a855f7)
+        drop-shadow(0 0 25px rgba(168, 85, 247, 0.5));
+
+    z-index: 5;
+}
+
+/* Изображение рыцаря */
+.knight-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom;
+
+    animation: knightIdle 2.5s ease-in-out infinite;
+}
+
+/* Паук */
+.spider-enemy {
+    position: absolute;
+    bottom: 35px;
+    right: 20%;
+    font-size: 75px;
+    filter: drop-shadow(0 0 15px #a855f7);
+}
+
+/* Здоровье паука */
+.health-container {
+    width: 80%;
+    max-width: 400px;
+    margin: 25px auto;
+}
+
+.health-bar {
+    height: 18px;
+    background: #24152f;
+    border: 1px solid #a855f7;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.health-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        #a855f7,
+        #e879f9
+    );
+    transition: width 0.3s;
+}
+
+.health-container p {
+    color: #c9a9e8;
+}
+
+/* Игровые сообщения */
+.game-message {
+    margin: 25px 0;
+    color: #e2c4ff;
+    font-size: 18px;
+}
+
+/* Кнопки */
+.game-controls {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.game-controls button {
+    padding: 14px 28px;
+    border: 1px solid #c77dff;
+    border-radius: 12px;
+    background: #28123b;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.game-controls button:hover {
+    background: #7136a0;
+    box-shadow: 0 0 20px #a855f7;
+    transform: translateY(-3px);
+}
+
+/* Магический рыцарь */
+.knight {
+    position: relative;
+    width: 65px;
+    height: 100px;
+    margin: 0 auto;
+
+    animation: knightIdle 2s ease-in-out infinite;
+
+    filter:
+        drop-shadow(0 0 8px #a855f7)
+        drop-shadow(0 0 18px rgba(168, 85, 247, 0.6));
+}
+
+/* Голова и шлем */
+.knight-head {
+    position: absolute;
+    top: 0;
+    left: 17px;
+    width: 32px;
+    height: 35px;
+    background: linear-gradient(135deg, #eeeeff, #77758e);
+    border: 2px solid #cbb8e8;
+    border-radius: 12px 12px 8px 8px;
+    box-shadow: 0 0 12px #a855f7;
+}
+
+/* Забрало */
+.knight-head::after {
+    content: "";
+    position: absolute;
+    top: 16px;
+    left: 4px;
+    width: 20px;
+    height: 5px;
+    background: #171020;
+    border-radius: 5px;
+}
+
+/* Доспехи */
+.knight-body {
+    position: absolute;
+    top: 36px;
+    left: 10px;
+    width: 45px;
+    height: 43px;
+    background: linear-gradient(135deg, #d6c9e8, #51445f);
+    border: 2px solid #b89ad5;
+    border-radius: 12px 12px 7px 7px;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
+}
+
+/* Фиолетовый плащ */
+.knight-body::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: -9px;
+    width: 58px;
+    height: 35px;
+    background: linear-gradient(135deg, #8b35c9, #38104f);
+    clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+    z-index: -1;
+}
+
+/* Магический меч */
+.knight-sword {
+    position: absolute;
+    top: 28px;
+    right: -15px;
+    width: 7px;
+    height: 65px;
+
+    background: linear-gradient(
+        90deg,
+        #8eeaff,
+        #ffffff,
+        #b56aff
+    );
+
+    border-radius: 5px;
+    transform: rotate(35deg);
+
+    box-shadow:
+        0 0 8px #54dfff,
+        0 0 18px #a855f7,
+        0 0 30px #a855f7;
+}
+
+/* Гарда меча */
+.knight-sword::after {
+    content: "";
+    position: absolute;
+    top: 42px;
+    left: -7px;
+    width: 21px;
+    height: 5px;
+    background: #d6b7ff;
+    border-radius: 5px;
+}
+
+@keyframes knightIdle {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+/* Внешний вид паука */
+.spider-enemy {
+    position: absolute;
+    bottom: 35px;
+    right: 18%;
+    width: 190px;
+    height: 190px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+}
+
+.spider {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter:
+        drop-shadow(0 0 5px rgba(155, 120, 181, 0.6))
+        drop-shadow(0 0 12px rgba(168, 85, 247, 0.3));
+    animation: spiderIdle 3s ease-in-out infinite;
+}
+
+@keyframes spiderIdle {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+/* Паук готовится к атаке */
+.spider-enemy.attacking {
+    animation: spiderAttack 0.45s ease-in-out;
+}
+
+@keyframes spiderAttack {
+    0% {
+        transform: translateX(0) scale(1);
+    }
+
+    40% {
+        transform: translateX(-25px) scale(1.12);
+    }
+
+    100% {
+        transform: translateX(0) scale(1);
+    }
+}
+
+/* Предупреждение перед атакой */
+.spider-enemy.warning {
+    filter:
+        drop-shadow(0 0 15px #ff3333)
+        drop-shadow(0 0 25px #ff0000);
+}
+/* Уклонение рыцаря */
+.player.dodging {
+    animation: knightDodge 0.55s ease-in-out;
+}
+
+@keyframes knightDodge {
+    0% {
+        transform: translateX(0) translateY(0) rotate(0);
+    }
+
+    40% {
+        transform: translateX(65px) translateY(-35px) rotate(-20deg);
+    }
+
+    70% {
+        transform: translateX(85px) translateY(-15px) rotate(15deg);
+    }
+
+    100% {
+        transform: translateX(0) translateY(0) rotate(0);
+    }
+}
+/* Секретная бумажка */
+.secret-note {
+    position: absolute;
+    right: 18%;
+    bottom: 35px;
+
+    width: 110px;
+    height: 85px;
+
+    background: #f5e6c8;
+    color: #382719;
+
+    border-radius: 5px;
+    border: 2px solid #d6bd91;
+
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    transform: rotate(-7deg);
+    box-shadow: 0 0 20px rgba(255, 220, 160, 0.4);
+
+    cursor: pointer;
+    z-index: 10;
+}
+
+.secret-note span {
+    font-size: 30px;
+}
+
+.secret-note p {
+    margin: 3px 0;
+    font-size: 12px;
+}
+/* Всплывающее тайное послание */
+.secret-message {
+    display: none;
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: 80%;
+    max-width: 380px;
+    padding: 30px 20px;
+
+    background: linear-gradient(145deg, #21132e, #100817);
+    border: 2px solid #b56aff;
+    border-radius: 20px;
+
+    color: white;
+    text-align: center;
+
+    box-shadow: 0 0 35px #a855f7;
+
+    z-index: 20;
+}
+
+.secret-message h2 {
+    color: #e4b7ff;
+    margin-bottom: 20px;
+}
+
+.secret-message p {
+    line-height: 1.7;
+    font-size: 17px;
+}
+
+#closeMessage {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+
+    background: none;
+    border: none;
+    color: white;
+
+    font-size: 25px;
+    cursor: pointer;
+}
+/* Космические звёзды внутри арены */
+/* Мистический туман на арене */
+.game-arena::before {
+    content: "";
+    position: absolute;
+
+    left: -20%;
+    bottom: 0;
+
+    width: 140%;
+    height: 130px;
+
+    background:
+        radial-gradient(
+            ellipse at 30% 100%,
+            rgba(168, 85, 247, 0.25),
+            transparent 60%
+        ),
+        radial-gradient(
+            ellipse at 70% 100%,
+            rgba(124, 58, 237, 0.2),
+            transparent 60%
+        );
+
+    filter: blur(18px);
+
+    animation: magicFog 8s ease-in-out infinite alternate;
+
+    pointer-events: none;
+    z-index: 6;
+}
+
+@keyframes magicFog {
+    from {
+        transform: translateX(-5%) scaleY(0.9);
+        opacity: 0.4;
+    }
+
+    to {
+        transform: translateX(5%) scaleY(1.2);
+        opacity: 0.9;
+    }
+}
+/* Магическое свечение под рыцарем */
+.player::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: 140px;
+    height: 22px;
+
+    background: radial-gradient(
+        ellipse,
+        rgba(168, 85, 247, 0.65),
+        transparent 70%
+    );
+
+    filter: blur(7px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Магическое свечение под пауком */
+.spider-enemy::after {
+    content: "";
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: 130px;
+    height: 20px;
+
+    background: radial-gradient(
+        ellipse,
+        rgba(168, 85, 247, 0.55),
+        transparent 70%
+    );
+
+    filter: blur(7px);
+    pointer-events: none;
+}
+/* Новая модель паука */
+/* Контейнер паука */
+.spider-enemy {
+    position: absolute;
+    right: 12%;
+    bottom: 15px;
+
+    width: 190px;
+    height: 190px;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    z-index: 5;
+}
+
+/* Изображение паука */
+.spider-image {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+    object-position: center bottom;
+
+    display: block;
+
+    filter:
+        drop-shadow(0 0 10px #a855f7)
+        drop-shadow(0 0 25px rgba(168, 85, 247, 0.7));
+
+    animation: spiderIdle 3s ease-in-out infinite;
+}
+/* Кнопка возвращения на главную */
+.home-button {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 25px;
+
+    color: #f0d9ff;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: bold;
+
+    background: linear-gradient(135deg, #321052, #160522);
+    border: 1px solid #bd65ff;
+    border-radius: 12px;
+
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
+
+    transition: all 0.3s ease;
+}
+
+/* Свечение при наведении */
+.home-button:hover {
+    transform: translateY(-3px);
+    color: white;
+
+    box-shadow:
+        0 0 15px #bd65ff,
+        0 0 30px rgba(168, 85, 247, 0.7);
+
+    background: linear-gradient(135deg, #542080, #28103d);
+}
+/* Контейнер магического взрыва */
+.magic-explosion {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* Одна магическая частица */
+.magic-particle {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+
+    background: #d8a4ff;
+
+    box-shadow:
+        0 0 8px #c77dff,
+        0 0 18px #a855f7,
+        0 0 30px #8b5cf6;
+
+    animation: particleExplosion 1.2s ease-out forwards;
+}
+
+@keyframes particleExplosion {
+    0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(var(--x), var(--y)) scale(0);
+        opacity: 0;
+    }
+}
+/* Магический круг на полу арены */
+.game-arena::after {
+    content: "";
+    position: absolute;
+
+    width: 420px;
+    height: 110px;
+
+    left: 50%;
+    bottom: -45px;
+
+    transform: translateX(-50%);
+
+    border: 2px solid rgba(168, 85, 247, 0.6);
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 15px #a855f7,
+        0 0 35px rgba(168, 85, 247, 0.7),
+        inset 0 0 20px rgba(168, 85, 247, 0.4);
+
+    animation: magicFloor 3s ease-in-out infinite;
+
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes magicFloor {
+    0%, 100% {
+        opacity: 0.45;
+        transform: translateX(-50%) scale(0.95);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.05);
+    }
+}   
+/* Парящие магические частицы */
+.arena-particle {
+    position: absolute;
+
+    border-radius: 50%;
+
+    background: #d8a4ff;
+
+    box-shadow:
+        0 0 8px #c77dff,
+        0 0 18px #a855f7;
+
+    pointer-events: none;
+    z-index: 4;
+
+    animation: arenaParticleFloat 5s ease-out forwards;
+}
+
+@keyframes arenaParticleFloat {
+    0% {
+        transform: translateY(0) scale(0.5);
+        opacity: 0;
+    }
+
+    20% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(-420px) scale(0);
+        opacity: 0;
+    }
+}
