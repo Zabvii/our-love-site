@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -73,45 +72,20 @@
 
 <!-- Наша галерея воспоминаний -->
 <section class="memories">
+
     <h2>Наши совместные воспоминания💜</h2>
 
-    <!-- Панель управления галереей -->
-<div class="gallery-login" id="galleryLogin">
+    <!-- Только фотографии -->
+    <div id="gallery" class="gallery"></div>
 
-    <button id="loginButton" type="button">
-        🔐 Войти для добавления фотографий
-    </button>
+</section>
 
-    <div id="loginForm" style="display: none;">
-        <input
-            type="email"
-            id="loginEmail"
-            placeholder="Твоя почта"
-        >
+<!-- Окно увеличенной фотографии -->
+<div id="photoModal" class="photo-modal">
 
-        <input
-            type="password"
-            id="loginPassword"
-            placeholder="Пароль"
-        >
+    <span id="closeModal" class="close-modal">×</span>
 
-        <button id="submitLogin" type="button">
-            Войти
-        </button>
-    </div>
-
-    <div id="uploadPanel" style="display: none;">
-        <input
-            type="file"
-            id="photoInput"
-            accept="image/*"
-            multiple
-        >
-
-        <button id="logoutButton" type="button">
-            Выйти
-        </button>
-    </div>
+    <img id="modalImage" src="" alt="Наше воспоминание">
 
 </div>
 
