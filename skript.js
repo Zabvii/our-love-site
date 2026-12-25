@@ -42,70 +42,11 @@ setInterval(updateCounter, 1000);
 // ОБЛАЧНАЯ ГАЛЕРЕЯ SUPABASE
 // =====================================
 
-const photoInput = document.getElementById("photoInput");
+// =====================================
+// ОБЛАЧНАЯ ГАЛЕРЕЯ SUPABASE
+// =====================================
+
 const gallery = document.getElementById("gallery");
-
-const loginButton = document.getElementById("loginButton");
-const loginForm = document.getElementById("loginForm");
-const submitLogin = document.getElementById("submitLogin");
-const logoutButton = document.getElementById("logoutButton");
-const uploadPanel = document.getElementById("uploadPanel");
-
-// Открываем форму входа
-loginButton.addEventListener("click", function() {
-    loginForm.style.display =
-        loginForm.style.display === "none" ? "block" : "none";
-});
-
-// Вход владельца
-submitLogin.addEventListener("click", async function() {
-
-    const email = document.getElementById("loginEmail").value;
-    const password = document.getElementById("loginPassword").value;
-
-    const { error } = await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-    });
-
-    if (error) {
-        alert("Ошибка входа: " + error.message);
-        return;
-    }
-
-    showUploadPanel();
-});
-
-// Показываем панель загрузки
-function showUploadPanel() {
-    loginButton.style.display = "none";
-    loginForm.style.display = "none";
-    uploadPanel.style.display = "block";
-}
-
-// Проверяем, не вошёл ли владелец ранее
-async function checkLogin() {
-
-    const { data } = await supabaseClient.auth.getSession();
-
-    if (data.session) {
-        showUploadPanel();
-    }
-}
-
-checkLogin();
-
-// Выход владельца
-logoutButton.addEventListener("click", async function() {
-
-    await supabaseClient.auth.signOut();
-
-    uploadPanel.style.display = "none";
-    loginButton.style.display = "block";
-
-    document.getElementById("loginEmail").value = "";
-    document.getElementById("loginPassword").value = "";
-});
 
 // Загружаем фотографии из облака
 async function loadPhotos() {
@@ -121,7 +62,7 @@ async function loadPhotos() {
         });
 
     if (error) {
-        console.error("Ошибка загрузки галереи:", error);
+        console.error("Ошибка загрузки фотографий:", error);
         return;
     }
 
@@ -139,6 +80,8 @@ async function loadPhotos() {
 
         const img = document.createElement("img");
         img.src = urlData.publicUrl;
+        img.alt = "Наше воспоминание";
+        img.loading = "lazy";
 
         img.addEventListener("click", function() {
             openPhoto(img.src);
@@ -149,37 +92,10 @@ async function loadPhotos() {
     });
 }
 
-// Загружаем новые фотографии в облако
-photoInput.addEventListener("change", async function() {
-
-    for (const file of photoInput.files) {
-
-        if (!file.type.startsWith("image/")) continue;
-
-        const fileName =
-            Date.now() + "_" + crypto.randomUUID() + "_" + file.name;
-
-        const { error } = await supabaseClient
-            .storage
-            .from("memories")
-            .upload(fileName, file);
-
-        if (error) {
-            alert("Не удалось загрузить фотографию: " + error.message);
-            continue;
-        }
-    }
-
-    photoInput.value = "";
-
-    await loadPhotos();
-});
-
-// Показываем фотографии при открытии сайта
 loadPhotos();
+const photoModal = document.getElementById("photoModal");
 const modalImage = document.getElementById("modalImage");
 const closeModal = document.getElementById("closeModal");
-
 // Открываем фотографию
 function openPhoto(imageURL) {
     modalImage.src = imageURL;
@@ -377,6 +293,10 @@ window.addEventListener("pointerdown", function(event) {
         });
     }
 });
+
+
+
+
 
 
 
