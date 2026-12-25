@@ -1,3 +1,12 @@
+// Подключение к Supabase
+const SUPABASE_URL = "https://wgmpgdpzbhpjnnysuorj.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_nKuZ1mxgm7wlK7zbG5YUUw__DaYwWb_";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 const startDate = new Date(2025, 0, 6, 19, 26, 15);
 
 function updateCounter() {
@@ -29,98 +38,145 @@ function updateCounter() {
 updateCounter();
 setInterval(updateCounter, 1000);
 
-// Находим кнопку выбора фотографий
+// =====================================
+// ОБЛАЧНАЯ ГАЛЕРЕЯ SUPABASE
+// =====================================
+
 const photoInput = document.getElementById("photoInput");
 const gallery = document.getElementById("gallery");
 
-// Открываем хранилище фотографий
-const request = indexedDB.open("LoveGallery", 1);
+const loginButton = document.getElementById("loginButton");
+const loginForm = document.getElementById("loginForm");
+const submitLogin = document.getElementById("submitLogin");
+const logoutButton = document.getElementById("logoutButton");
+const uploadPanel = document.getElementById("uploadPanel");
 
-let db;
-
-request.onupgradeneeded = function(event) {
-    db = event.target.result;
-
-    db.createObjectStore("photos", {
-        keyPath: "id",
-        autoIncrement: true
-    });
-};
-
-request.onsuccess = function(event) {
-    db = event.target.result;
-
-    // Загружаем сохранённые фотографии
-    loadPhotos();
-};
-
-request.onerror = function() {
-    console.error("Не удалось открыть хранилище");
-};
-
-// Добавляем новые фотографии
-photoInput.addEventListener("change", function() {
-
-    for (const file of photoInput.files) {
-
-        if (!file.type.startsWith("image/")) {
-            continue;
-        }
-
-        const transaction = db.transaction("photos", "readwrite");
-        const store = transaction.objectStore("photos");
-
-        store.add({
-            image: file
-        });
-
-        transaction.oncomplete = function() {
-            loadPhotos();
-        };
-    }
-
-    photoInput.value = "";
+// Открываем форму входа
+loginButton.addEventListener("click", function() {
+    loginForm.style.display =
+        loginForm.style.display === "none" ? "block" : "none";
 });
 
-// Показываем сохранённые фотографии
+// Вход владельца
+submitLogin.addEventListener("click", async function() {
 
-function loadPhotos() {
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        alert("Ошибка входа: " + error.message);
+        return;
+    }
+
+    showUploadPanel();
+});
+
+// Показываем панель загрузки
+function showUploadPanel() {
+    loginButton.style.display = "none";
+    loginForm.style.display = "none";
+    uploadPanel.style.display = "block";
+}
+
+// Проверяем, не вошёл ли владелец ранее
+async function checkLogin() {
+
+    const { data } = await supabaseClient.auth.getSession();
+
+    if (data.session) {
+        showUploadPanel();
+    }
+}
+
+checkLogin();
+
+// Выход владельца
+logoutButton.addEventListener("click", async function() {
+
+    await supabaseClient.auth.signOut();
+
+    uploadPanel.style.display = "none";
+    loginButton.style.display = "block";
+
+    document.getElementById("loginEmail").value = "";
+    document.getElementById("loginPassword").value = "";
+});
+
+// Загружаем фотографии из облака
+async function loadPhotos() {
 
     gallery.innerHTML = "";
 
-    const transaction = db.transaction("photos", "readonly");
-    const store = transaction.objectStore("photos");
-
-    const request = store.getAll();
-
-    request.onsuccess = function() {
-
-        request.result.forEach(function(photo) {
-
-            // Создаём карточку
-            const card = document.createElement("div");
-            card.className = "photo-card";
-
-            // Создаём изображение
-            const img = document.createElement("img");
-            img.src = URL.createObjectURL(photo.image);
-
-            // Открываем фотографию при нажатии
-            img.addEventListener("click", function() {
-                openPhoto(img.src);
-            });
-
-            // Добавляем фотографию в карточку
-            card.appendChild(img);
-
-            // Добавляем карточку в галерею
-            gallery.appendChild(card);
+    const { data, error } = await supabaseClient
+        .storage
+        .from("memories")
+        .list("", {
+            limit: 1000,
+            sortBy: { column: "name", order: "asc" }
         });
-    };
+
+    if (error) {
+        console.error("Ошибка загрузки галереи:", error);
+        return;
+    }
+
+    data.forEach(function(photo) {
+
+        if (!photo.name) return;
+
+        const { data: urlData } = supabaseClient
+            .storage
+            .from("memories")
+            .getPublicUrl(photo.name);
+
+        const card = document.createElement("div");
+        card.className = "photo-card";
+
+        const img = document.createElement("img");
+        img.src = urlData.publicUrl;
+
+        img.addEventListener("click", function() {
+            openPhoto(img.src);
+        });
+
+        card.appendChild(img);
+        gallery.appendChild(card);
+    });
 }
 
+// Загружаем новые фотографии в облако
+photoInput.addEventListener("change", async function() {
 
-const photoModal = document.getElementById("photoModal");
+    for (const file of photoInput.files) {
+
+        if (!file.type.startsWith("image/")) continue;
+
+        const fileName =
+            Date.now() + "_" + crypto.randomUUID() + "_" + file.name;
+
+        const { error } = await supabaseClient
+            .storage
+            .from("memories")
+            .upload(fileName, file);
+
+        if (error) {
+            alert("Не удалось загрузить фотографию: " + error.message);
+            continue;
+        }
+    }
+
+    photoInput.value = "";
+
+    await loadPhotos();
+});
+
+// Показываем фотографии при открытии сайта
+loadPhotos();
 const modalImage = document.getElementById("modalImage");
 const closeModal = document.getElementById("closeModal");
 
@@ -321,6 +377,10 @@ window.addEventListener("pointerdown", function(event) {
         });
     }
 });
+
+
+
+
 
 
 
